@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="mn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Температурын динамик интерактив</title>
+<style>
+  body {
+    font-family: Arial, sans-serif;
+    text-align: center;
+    margin-top: 50px;
+    transition: background 1s ease;
+  }
+
+  #tempImage {
+    width: 250px;
+    height: 250px;
+    border-radius: 20px;
+    transition: opacity 0.5s ease, transform 0.5s ease, background 1s ease;
+    opacity: 1;
+    background: linear-gradient(to bottom, #00f, #0ff);
+    -webkit-mask-image: url('https://i.imgur.com/9QwLZ3h.png');
+    -webkit-mask-repeat: no-repeat;
+    -webkit-mask-size: cover;
+    mask-image: url('https://i.imgur.com/9QwLZ3h.png');
+    mask-repeat: no-repeat;
+    mask-size: cover;
+    transform: translateY(0px);
+  }
+
+  #temperature {
+    font-size: 24px;
+    margin-top: 20px;
+    transition: color 0.5s ease;
+  }
+
+  input[type=range] {
+    width: 300px;
+    margin-top: 30px;
+    -webkit-appearance: none;
+    height: 15px;
+    border-radius: 10px;
+    background: linear-gradient(to right, #00f, #f00);
+    outline: none;
+    transition: background 0.5s ease;
+  }
+
+  input[type=range]::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    background: #fff;
+    border: 2px solid #888;
+    cursor: pointer;
+    transition: background 0.3s ease, transform 0.3s ease;
+  }
+</style>
+</head>
+<body>
+
+<h1>Температурын динамик интерактив</h1>
+
+<div id="tempImage"></div>
+<div id="temperature">0°C</div>
+
+<input type="range" id="tempSlider" min="-20" max="40" value="0">
+
+<script>
+const slider = document.getElementById('tempSlider');
+const tempImage = document.getElementById('tempImage');
+const tempDisplay = document.getElementById('temperature');
+const body = document.body;
+
+slider.addEventListener('input', () => {
+  const temp = parseInt(slider.value);
+  tempDisplay.textContent = temp + '°C';
+
+  // Температурын хувь (-20 ~ 40)
+  const percent = (temp + 20) / 60;
+
+  // Gradient өнгөний тооцоо (хүйтэн -> дунд -> дулаан)
+  const startCold = [0, 0, 255];  // Хөх
+  const midMild = [0, 255, 0];   // Ногоон
+  const endHot = [255, 0, 0];    // Улаан
+
+  let r, g, b;
+  if(percent <= 0.5) {
+    const p = percent / 0.5;
+    r = Math.round(startCold[0] + (midMild[0]-startCold[0])*p);
+    g = Math.round(startCold[1] + (midMild[1]-startCold[1])*p);
+    b = Math.round(startCold[2] + (midMild[2]-startCold[2])*p);
+  } else {
+    const p = (percent-0.5)/0.5;
+    r = Math.round(midMild[0] + (endHot[0]-midMild[0])*p);
+    g = Math.round(midMild[1] + (endHot[1]-midMild[1])*p);
+    b = Math.round(midMild[2] + (endHot[2]-midMild[2])*p);
+  }
+
+  // Fade-out + хөдөлгөөн + gradient update
+  tempImage.style.opacity = 0;
+  tempImage.style.transform = `translateY(${20 - percent*40}px)`; // хөдөлгөөн
+  setTimeout(() => {
+    tempImage.style.background = `linear-gradient(to bottom, rgb(${r},${g},${b}), rgb(${Math.min(r+50,255)},${Math.min(g+50,255)},${Math.min(b+50,255)}))`;
+    tempImage.style.opacity = 1;
+  }, 200);
+
+  // Slider gradient update
+  slider.style.background = `linear-gradient(to right, rgb(${r},${g},${b}), rgb(${Math.min(r+50,255)},${Math.min(g+50,255)},${Math.min(b+50,255)}))`;
+
+  // Slider thumb өнгө update
+  const thumb = slider;
+  thumb.style.setProperty('--thumb-color', `rgb(${r},${g},${b})`);
+  slider.style.setProperty('--thumb-color', `rgb(${r},${g},${b})`);
+  slider.querySelector('::-webkit-slider-thumb');
+
+  // Background update
+  body.style.background = `rgb(${Math.min(r+100,255)}, ${Math.min(g+100,255)}, ${Math.min(b+100,255)})`;
+
+  // Температур текст өнгө
+  tempDisplay.style.color = `rgb(${r}, ${g}, ${b})`;
+});
+</script>
+
+</body>
+</html>

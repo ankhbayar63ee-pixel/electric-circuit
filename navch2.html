@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="mn">
+<head>
+<meta charset="UTF-8">
+<title>Амьд ургамлын тоглоом</title>
+<style>
+  /* Бүх биеийн төвлөрөл, фонтууд, өнгө */
+  body {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    height: 100vh;
+    background: #d0f0c0; /* Цэцэрлэгийн ногоон фон */
+    font-family: Arial, sans-serif;
+  }
+
+  /* SVG хэмжээ, overflow-visible */
+  svg {
+    width: 300px;
+    height: 400px;
+    overflow: visible;
+  }
+
+  /* Ургамлын stem */
+  #stem {
+    fill: #228B22; /* ногоон өнгө */
+    transform-origin: bottom center; /* өсөлт, эргэлт нь доод төвөөс эхэлнэ */
+    transition: transform 1s ease; /* өсөлт аажмаар шилжих */
+  }
+
+  /* Навчны үндсэн стиль */
+  .leaf {
+    fill: #32CD32;
+    transform-origin: left center;
+    transition: all 1s ease;
+  }
+
+  /* Навчны sway анимацууд (салхинд сэгсэрэлт) */
+  @keyframes sway1 {
+    0% { transform: rotate(0deg); }
+    50% { transform: rotate(8deg); }
+    100% { transform: rotate(-6deg); }
+  }
+
+  @keyframes sway2 {
+    0% { transform: rotate(0deg); }
+    50% { transform: rotate(5deg); }
+    100% { transform: rotate(-7deg); }
+  }
+
+  @keyframes sway3 {
+    0% { transform: rotate(0deg); }
+    50% { transform: rotate(6deg); }
+    100% { transform: rotate(-5deg); }
+  }
+
+  /* Статистик текст */
+  #stats {
+    margin-top: 20px;
+    font-size: 18px;
+  }
+
+  /* Товч */
+  button {
+    margin-top: 15px;
+    padding: 10px 20px;
+    font-size: 16px;
+    cursor: pointer;
+  }
+
+  /* Ургамлын нүүрний emoji */
+  #face {
+    font-size: 40px;
+    transition: all 1s ease;
+    text-anchor: middle;
+  }
+
+  /* Particles (нар, ус, CO₂ жижиг бөмбөлөгүүд) */
+  .particle {
+    opacity: 0.8;
+    transform-origin: center;
+    transition: all 1s linear;
+  }
+</style>
+</head>
+<body>
+
+<svg id="plantSvg" viewBox="0 0 100 200">
+  <!-- Ургамлын stem -->
+  <rect id="stem" x="45" y="80" width="10" height="70" />
+
+  <!-- Навчнуудыг оруулах контейнер -->
+  <g id="leaves"></g>
+
+  <!-- Ургамлын нүүрний emoji -->
+  <text id="face" x="50" y="70">😐</text>
+
+  <!-- Particles: нар (шар), ус (цэнхэр), CO2 (ногоон) -->
+  <g id="particles"></g>
+</svg>
+
+<!-- Статистик үзүүлэлтүүд -->
+<div id="stats">
+  CO₂: <span id="co2">0</span> | Ус: <span id="water">0</span> | Нар: <span id="sun">0</span>
+</div>
+
+<!-- Нэмэлт товч -->
+<button id="addBtn">“N” дар</button>
+
+<script>
+  // Эхлэх CO₂, ус, нар утгууд
+  let co2 = 0;
+  let water = 0;
+  let sun = 0;
+
+  // DOM элементийг авах
+  const stem = document.getElementById('stem');
+  const face = document.getElementById('face');
+  const co2El = document.getElementById('co2');
+  const waterEl = document.getElementById('water');
+  const sunEl = document.getElementById('sun');
+  const leavesGroup = document.getElementById('leaves');
+  const particlesGroup = document.getElementById('particles');
+  const btn = document.getElementById('addBtn');
+
+  // Салхи хүчийг хадгалах хувьсагч
+  let wind = 1; 
+
+  // Навч үүсгэх функц
+  function createLeaves(num) {
+    leavesGroup.innerHTML = ''; // хуучин навч устгах
+    for(let i=0;i<num;i++){
+      const leaf = document.createElementNS("http://www.w3.org/2000/svg", "ellipse");
+      leaf.setAttribute("cx", 50);
+      leaf.setAttribute("cy", 90 + i*10); // навчны байрлал
+      leaf.setAttribute("rx", 12);
+      leaf.setAttribute("ry", 5);
+      leaf.setAttribute("class", "leaf");
+
+      // Санамсаргүй sway animation
+      const sway = ['sway1','sway2','sway3'][Math.floor(Math.random()*3)];
+      leaf.style.animation = `${sway} ${2 + Math.random()*2}s infinite alternate ease-in-out`;
+
+      leavesGroup.appendChild(leaf);
+    }
+  }
+
+  // Particles үүсгэх функц
+  function createParticles() {
+    particlesGroup.innerHTML = '';
+    const totalParticles = co2 + water + sun; // хэмжээнээс хамаарсан тоо
+    for(let i=0;i<totalParticles;i++){
+      const p = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+      p.setAttribute("cx", 50 + (Math.random()*60 - 30));
+      p.setAttribute("cy", 50 + (Math.random()*50 - 25));
+      p.setAttribute("r", 3 + Math.random()*2);
+
+      // Өнгө сонгох: Нар → шар, Ус → цэнхэр, CO2 → ногоон
+      if(i < sun) p.setAttribute("fill", "yellow");
+      else if(i < sun + water) p.setAttribute("fill", "blue");
+      else p.setAttribute("fill", "green");
+
+      p.setAttribute("class", "particle");
+
+      // Санамсаргүй хөдөлгөөн
+      const dx = (Math.random()-0.5) * wind * 5;
+      const dy = (Math.random()-0.5) * 5;
+      p.setAttribute("cx", parseFloat(p.getAttribute("cx")) + dx);
+      p.setAttribute("cy", parseFloat(p.getAttribute("cy")) + dy);
+
+      particlesGroup.appendChild(p);
+    }
+  }
+
+  // Ургамлыг шинэчлэх функц
+  function updatePlant() {
+    // Ургамлын нүүрний emoji
+    if(co2 >= 5 && water >= 5 && sun >= 5){
+      face.textContent = "😁"; // Баяртай
+      stem.style.transform = "scaleY(1.6) rotate(" + (Math.random()*4-2) + "deg)";
+    } else if(co2 >= 3 && water >= 3 && sun >= 3){
+      face.textContent = "😊"; // Дунд
+      stem.style.transform = "scaleY(1.3) rotate(" + (Math.random()*4-2) + "deg)";
+    } else {
+      face.textContent = "😐"; // Бага
+      stem.style.transform = "scaleY(1) rotate(" + (Math.random()*4-2) + "deg)";
+    }
+
+    // Навч үүсгэх
+    createLeaves(5 + Math.floor(Math.random()*5));
+    // Particle үүсгэх
+    createParticles();
+
+    // Статистик шинэчлэх
+    co2El.textContent = co2;
+    waterEl.textContent = water;
+    sunEl.textContent = sun;
+
+    // Салхи хүч санамсаргүй өөрчлөгдөх
+    wind = 0.5 + Math.random()*1.5;
+  }
+
+  // Таймер: автомат CO2, ус, нар нэмэгдэх
+  setInterval(() => {
+    co2 += Math.random() < 0.5 ? 0 : 1;
+    water += Math.random() < 0.5 ? 0 : 1;
+    sun += Math.random() < 0.5 ? 0 : 1;
+    updatePlant();
+  }, 2000);
+
+  // “N” товч дарахад нэмэгдэх
+  btn.addEventListener('click', () => {
+    co2 += 1;
+    water += 1;
+    sun += 1;
+    updatePlant();
+  });
+
+  // Анхны ургамлын зураглал үүсгэх
+  updatePlant();
+
+</script>
+
+</body>
+</html>

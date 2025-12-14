@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="mn">
+<head>
+<meta charset="UTF-8">
+<title>Гялалзсан гэрэлтэй цахилгаан хэлхээ</title>
+<style>
+  body { text-align: center; font-family: Arial, sans-serif; background: #f0f0f0; }
+  canvas { background: #fff; border: 1px solid #ccc; margin-top: 20px; }
+  button { margin-top: 20px; padding: 10px 20px; font-size: 16px; }
+</style>
+</head>
+<body>
+
+<h2>Гялалзсан гэрэлтэй цахилгаан хэлхээ</h2>
+<canvas id="circuitCanvas" width="500" height="300"></canvas><br>
+<button id="switchBtn">Товчийг дар</button>
+
+<script>
+const canvas = document.getElementById('circuitCanvas');
+const ctx = canvas.getContext('2d');
+let isOn = false;
+let animationFrameId;
+let particleOffset = 0;
+
+// Хэлхээ зурна
+function drawCircuit() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+    // Батарей
+    ctx.fillStyle = '#ccc';
+    ctx.fillRect(50, 120, 60, 60);
+    ctx.fillStyle = '#000';
+    ctx.fillText('Батарей', 55, 155);
+
+    // Утас
+    ctx.strokeStyle = '#000';
+    ctx.lineWidth = 4;
+
+    // Зүүн утас (Батарей → Чийдэн)
+    ctx.beginPath();
+    ctx.moveTo(110, 150);
+    ctx.lineTo(200, 150);
+    ctx.stroke();
+
+    // Баруун утас (Чийдэн → Батарей)
+    ctx.beginPath();
+    ctx.moveTo(300, 150);
+    ctx.lineTo(370, 150);
+    ctx.stroke();
+
+    // Чийдэн
+    ctx.fillStyle = isOn ? `rgba(255, 255, 0, ${0.5 + 0.5*Math.sin(Date.now()/200)})` : '#eee';
+    ctx.beginPath();
+    ctx.arc(250, 150, 20, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.strokeStyle = '#000';
+    ctx.stroke();
+    ctx.fillStyle = '#000';
+    ctx.fillText('Чийдэн', 230, 190);
+
+    // Холбох утас
+    ctx.strokeStyle = '#000';
+    ctx.beginPath();
+    ctx.moveTo(200, 150);
+    ctx.lineTo(230, 150);
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(270, 150);
+    ctx.lineTo(300, 150);
+    ctx.stroke();
+
+    // Цахилгаан particle-аар утсыг гүйцэтгэх
+    if(isOn) {
+        drawParticles();
+    }
+}
+
+// Particle-аар цахилгаан урсах эффект
+function drawParticles() {
+    const particles = 5;
+    const speed = 2;
+    
+    // Зүүн утас
+    for(let i=0; i<particles; i++){
+        let x = 110 + ((particleOffset + i*40) % 90);
+        ctx.fillStyle = 'orange';
+        ctx.beginPath();
+        ctx.arc(x, 150, 3, 0, Math.PI*2);
+        ctx.fill();
+    }
+
+    // Баруун утас
+    for(let i=0; i<particles; i++){
+        let x = 300 - ((particleOffset + i*40) % 70);
+        ctx.fillStyle = 'orange';
+        ctx.beginPath();
+        ctx.arc(x, 150, 3, 0, Math.PI*2);
+        ctx.fill();
+    }
+
+    particleOffset += speed;
+}
+
+function animate() {
+    drawCircuit();
+    animationFrameId = requestAnimationFrame(animate);
+}
+
+// Товчны үйлдэл
+document.getElementById('switchBtn').addEventListener('click', () => {
+    isOn = !isOn;
+    if(isOn){
+        animate();
+    } else {
+        cancelAnimationFrame(animationFrameId);
+        drawCircuit();
+    }
+});
+
+drawCircuit();
+</script>
+
+</body>
+</html>
